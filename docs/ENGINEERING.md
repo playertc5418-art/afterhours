@@ -6,6 +6,8 @@ For software dependencies, directly adapted work, and assets, see [Third-party w
 
 [Back to README](../README.md) · [Explore the website](https://playertc5418-art.github.io/afterhours/)
 
+The [technique index](TECHNIQUES.md) preserves the complete explanations and animation links for all nine techniques.
+
 ## Spatial navigation
 
 Raycast proxies represent interactive spaces in the architecture. Their projected positions change with the scene, keeping interaction in the same perspective as the visible rooms.
@@ -210,4 +212,4 @@ The README field arrows and state nodes are explanatory schematics, not GPU-fiel
 
 [![Preparation and thread ownership schematic](readme/preparation-v2-preview.webp)](readme/preparation-v2.svg)
 
-The README automatically plays four compact animated WebP previews (cover, renderer handoff, fluid, particles). Other entries use static WebP previews; every full GIF and live demo remains linked. This limits concurrent animation and initial media size while retaining visible motion.
+The README leads with a cover and six-scene montage, features spatial navigation, fluid type, and GPU particles, then groups other pieces into a compact gallery. Four compact animated WebP previews remain (cover, fluid, particles, renderer handoff); every full recording remains linked. Complete descriptions are collected in the technique index.

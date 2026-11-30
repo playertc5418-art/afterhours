@@ -5,176 +5,162 @@
 
 <h1 align="center">AFTERHOURS</h1>
 
-<p align="center"><strong>Ideas take shape after dark.</strong><br />A nighttime workshop for spatial interfaces and real-time graphics.</p>
+<p align="center"><strong>Ideas take shape after dark.</strong><br />A spatial portfolio and a workshop for real-time graphics.</p>
 
-<p align="center"><a href="https://playertc5418-art.github.io/afterhours/">Explore the website ↗</a> · <a href="docs/ENGINEERING.md">Engineering notes</a> · <a href="docs/CREDITS.md">Credits</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+<p align="center"><a href="https://playertc5418-art.github.io/afterhours/"><strong>Enter the workshop ↗</strong></a> · <a href="docs/TECHNIQUES.md">Technique index</a> · <a href="docs/ENGINEERING.md">Engineering notes</a> · <a href="docs/CREDITS.md">Credits</a></p>
 
-[![AFTERHOURS — spatial interfaces and real-time graphics](docs/readme/cover-v2-motion.webp)](docs/readme/cover-v2.gif)
+<p align="center"><a href="https://playertc5418-art.github.io/afterhours/"><img src="docs/readme/cover-v2-motion.webp" alt="Enter AFTERHOURS: a nighttime building becomes a portfolio" /></a></p>
 
-[▶ View animation](docs/readme/cover-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/)
+A building is the menu. Step into a room, choose an object, and follow it into a project story. Elsewhere in the workshop, type bends under the pointer, particles change shape, and small worlds have their own weather and sound.
 
-A spatial portfolio built around room navigation, interactive shaders, GPU morphing, phased preparation, and standalone mini-worlds with explicit lifecycles.
+**[Explore the site ↗](https://playertc5418-art.github.io/afterhours/) · [Watch the cover recording](docs/readme/cover-v2.gif)**
 
-The cover, renderer handoff, fluid, and particle previews play automatically; other entries use static previews. Select an image or “View animation” to open the full GIF, or follow “Open live demo” to interact. Recorded frames and explanatory diagrams are combined; sampled previews are not frame-rate benchmarks.
+## Inside the workshop
 
-**Jump to:** [Spatial navigation](#spatial-navigation) · [Renderer handoff](#shared-renderer) · [Flow fields](#fluid-typography) · [GPU particles](#particle-morphing) · [Image reveal](#image-reveal) · [Material states](#material-study) · [Singularity](#singularity) · [Gravity Off](#gravity-off) · [Xiaojian](#xiaojian)
+[![Six views from AFTERHOURS: architecture, flow fields, GPU morphing, Singularity, Gravity Off, and Xiaojian](docs/readme/overview-v4.webp)](docs/TECHNIQUES.md)
+
+[Spatial navigation](#spatial-navigation) · [Flow fields](#fluid-typography) · [GPU morphing](#particle-morphing) · [More experiments](#experiments) · [Behind the scenes](#engineering)
+
+## Three things to look closer at
 
 <a id="spatial-navigation"></a>
 
-## 01 / Architecture as navigation
+### Rooms become navigation
 
-[![01 / Architecture as navigation](docs/readme/navigation-v2-preview.webp)](docs/readme/navigation-v2.gif)
+[![Architecture as navigation: entering, inspecting, and returning](docs/readme/navigation-v2-preview.webp)](docs/readme/navigation-v2.gif)
 
-[▶ View animation](docs/readme/navigation-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/)
+Click a room to inspect it, then choose an object to open its chapter. Return to the building without losing the spatial context.
 
-Rooms and objects act as spatial entry points: click a room to inspect it, then return to the building overview without losing context.
+Raycast proxies keep hit regions in the scene's perspective. Separate `overview → entering → inspecting → handoff` states coordinate the camera, scroll, and DOM focus. A drag threshold distinguishes looking around from selecting; the back control and Escape provide a way out.
 
-Three.js raycast proxies track scene perspective so hit regions match what you see on screen. A state machine separates `overview`, `entering`, `inspecting`, and `handoff`, keeping camera motion, scroll ownership, and DOM focus in sync. Drag thresholds separate orbiting from clicks, and both the back control and `Escape` exit inspection. Enter a room, look around, trigger an object, and head back; chapter handoff details live in the [engineering notes](docs/ENGINEERING.md).
-
-<a id="shared-renderer"></a>
-
-## 02 / One renderer, two experiences
-
-[![02 / One renderer, two experiences](docs/readme/handoff-v3-en.webp)](docs/readme/handoff-v3-en.gif)
-
-[▶ View animation](docs/readme/handoff-v3-en.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/)
-
-Two scenes share one renderer and one canvas. `RenderHost` creates the `WebGLRenderer` once; the opening road and home scene use that same resource. During preparation, home warm draws run before the road redraws, so the browser still presents the road. On entry, the existing canvas moves to the home container and the home render profile is restored. Render target, viewport, scissor, color space, tone mapping, exposure, and shadow settings are reset to keep scene configuration from leaking across the handoff.
-
-The animation separates resource sharing from the three presentation stages; highlights show the visible scene, preparation, and canvas mount. It is a mechanism schematic using recorded stills, not a runtime trace. [Open the sharp, static diagram](docs/readme/handoff-v3-en.svg).
-
-This shared renderer applies to the opening and the host site; standalone pieces run their own runtimes. The opening road and light trails are adapted from **[Hyperspeed](https://github.com/DavidHDev/react-bits/blob/e12c22192ac7b4b452c5e2feb9b586d74765d696/src/content/Backgrounds/Hyperspeed/Hyperspeed.jsx) by David Haz / React Bits** (pinned license: MIT + Commons Clause; see [source, terms, and local changes](docs/CREDITS.md)).
+[▶ Watch the journey](docs/readme/navigation-v2.gif) · [Try it ↗](https://playertc5418-art.github.io/afterhours/) · [Read the implementation](docs/ENGINEERING.md#spatial-navigation)
 
 <a id="fluid-typography"></a>
 
-## 03 / Fluid typography
+### Type you can stir
 
-[![03 / Fluid typography](docs/readme/fluid-v2-motion.webp)](docs/readme/fluid-v2.gif)
+<p align="center"><a href="docs/readme/fluid-v2.gif"><img src="docs/readme/fluid-v2-motion.webp" alt="Conceptual flow field beside recorded fluid typography" /></a></p>
 
-[▶ View animation](docs/readme/fluid-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/#lab)
+Move across the letters to bend the image and pull its color channels apart. Release the pointer and the disturbance settles.
 
-Left: a conceptual field diagram. Right: recorded display output.
+Two half-float render targets alternate read and write roles. Each update advects the previous velocity field and adds a local pointer force; the display shader uses that field to displace UVs. The desktop field is `256 × 144`, separate from display resolution. This is a simplified flow field; unsupported float targets fall back to an analytical ripple.
 
-Move the pointer across the letters to bend type, split RGB channels, and watch the injected force decay back to rest.
-
-Two half-float render targets ping-pong between read and write: semi-Lagrangian backtracing advects the previous velocity field while a Gaussian pointer splat adds local force, and the display pass samples the field to offset UVs and separate color channels. A `256 × 144` desktop simulation grid decouples field updates from display resolution, though the full-screen display pass still scales with viewport size. It is a simplified interactive flow field without a full divergence/pressure/projection solver, and falls back to an analytical pointer ripple when required float render targets are unavailable.
+[▶ Watch the effect](docs/readme/fluid-v2.gif) · [Try it ↗](https://playertc5418-art.github.io/afterhours/#lab) · [Read the implementation](docs/ENGINEERING.md#fluid-typography)
 
 <a id="particle-morphing"></a>
 
-## 04 / GPU particle morphing
+### One point cloud, several forms
 
-[![04 / GPU particle morphing](docs/readme/particles-v2-motion.webp)](docs/readme/particles-v2.gif)
+<p align="center"><a href="docs/readme/particles-v2.gif"><img src="docs/readme/particles-v2-motion.webp" alt="Recorded GPU particle morphing with target and impulse explanations" /></a></p>
 
-[▶ View animation](docs/readme/particles-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/#lab)
+Change `CODE` into `FORM`, then into a sculpture. Push the particles aside or send an impulse through the cloud.
 
-Morph a point cloud between `CODE`, `FORM`, and a sculpture, push particles aside with the pointer, and send an expanding shockwave through the form on click.
+Target positions and seeds live in buffer attributes. The vertex shader calculates staggered interpolation, pointer repulsion, and shockwaves while the CPU updates uniforms. Positions are not rebuilt and uploaded every frame. Preparation still handles sampling and buffer creation; the configured counts are `10,000` particles on desktop and `4,200` on the mobile branch.
 
-Canvas2D text sampling and sculpture geometry supply target positions stored in buffer attributes alongside scatter directions and per-particle seeds. The vertex shader handles staggered interpolation, pointer repulsion, and radial impulses while the CPU updates uniforms each frame rather than re-uploading every particle position. The configured counts are `10,000` on desktop and `4,200` on the mobile branch, with target sampling and buffer setup done during preparation. Switch targets, adjust `DISPERSE`, and trigger `IMPULSE` by clicking or pressing Space or Enter in the experiment panel.
+[▶ Watch the transformation](docs/readme/particles-v2.gif) · [Try it ↗](https://playertc5418-art.github.io/afterhours/#lab) · [Read the implementation](docs/ENGINEERING.md#gpu-particle-morphing)
 
-<a id="image-reveal"></a>
+<a id="experiments"></a>
 
-## 05 / From signal to image
+## More experiments, different rules
 
-[![05 / From signal to image](docs/readme/reveal-v2-preview.webp)](docs/readme/reveal-v2.gif)
-
-[▶ View animation](docs/readme/reveal-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/#lab)
-
-Bring an image up through noise, grid, and halftone stages, and inspect it through a local pointer lens.
-
-Luminance sets dot radius inside a grid, a scan front blends signal stages toward the source photo, and pointer distance drives UV refraction and chromatic separation. One image drives both halftone sizing and the final reveal, using aspect-aware cover sampling as the panel resizes. The lens is a screen-space shader effect rather than a ray-traced glass object; drag `REVEAL` to scrub the transition directly.
-
-<a id="material-study"></a>
-
-## 06 / One form, five material states
-
-[![06 / One form, five material states](docs/readme/materials-v2-preview.webp)](docs/readme/materials-v2.gif)
-
-[▶ View animation](docs/readme/materials-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/#lab)
-
-Switch between solid, wire, sliced, point, and X-ray views while keeping the underlying form legible across surface, structural, and interior reads.
-
-Solid, line, and point representations derive from a shared base form and receive aligned twist, time, clipping, opacity, and pointer inputs so layers stay in sync; hidden layers stop drawing. Derived line and point geometry still uses extra memory—layers do not all share a single geometry object. The GIF records switching between the five states. Adjust `TWIST` in the live experiment to explore deformation.
-
+<table>
+<tr>
+<td width="50%" valign="top">
 <a id="singularity"></a>
-
-## 07 / SINGULARITY — bending light and shaping sound
-
-[![07 / SINGULARITY — bending light and shaping sound](docs/readme/singularity-v2-preview.webp)](docs/readme/singularity-v2.gif)
-
-[▶ View animation](docs/readme/singularity-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/sites/blackhole/)
-
-Orbit a glowing accretion disk, switch palettes, or move toward the apparent horizon as visuals and audio respond to camera distance.
-
-Built with native WebGL and custom GLSL, the fragment shader steps an approximately curved ray, accumulates accretion-disk light, and samples a procedural sky, followed by a second pass that reconstructs highlights for bloom and tone mapping. Web Audio smoothly updates gain and low-pass cutoff with distance, mixing an attributed NASA/Chandra sonification recording with synthesized ambience (GIF previews are silent). This is an artistic approximation inspired by black-hole imagery rather than a validated general-relativity simulation, and frame-time / resolution budgets can scale down quality under load.
-
+<a href="https://playertc5418-art.github.io/afterhours/sites/blackhole/"><img src="docs/readme/singularity-gallery-v4.webp" alt="Singularity: a glowing accretion disk" width="100%" /></a>
+<h3>SINGULARITY</h3>
+<p>Curved light and distance-responsive sound. Native WebGL, custom GLSL, and Web Audio; an artistic approximation of a black hole.</p>
+<p><a href="docs/readme/singularity-v2.gif">▶ Animation</a> · <a href="https://playertc5418-art.github.io/afterhours/sites/blackhole/">Explore ↗</a></p>
+</td>
+<td width="50%" valign="top">
 <a id="gravity-off"></a>
-
-## 08 / GRAVITY OFF — typography with a body
-
-[![08 / GRAVITY OFF — typography with a body](docs/readme/gravity-v2-preview.webp)](docs/readme/gravity-v2.gif)
-
-[▶ View animation](docs/readme/gravity-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/sites/gravity-off/)
-
-Drop letters into space, drag them around, change gravity, and reassemble the layout.
-
-Extruded glyphs render in Three.js while Rapier simulates compound convex-hull colliders on a `1/60`-second fixed step accumulated separately from display frames with a catch-up step cap. Dynamic bodies drive free motion and collisions, whereas kinematic bodies guide reassembly back to stored home poses. Physics runs in this standalone experience; the miniature on the main-site desk does not duplicate the full simulation.
-
+<a href="https://playertc5418-art.github.io/afterhours/sites/gravity-off/"><img src="docs/readme/gravity-gallery-v4.webp" alt="Gravity Off: letters released into a physics scene" width="100%" /></a>
+<h3>GRAVITY OFF</h3>
+<p>Release letters, drag them, then rebuild the layout. Three.js glyphs meet Rapier rigid bodies on a fixed physics step.</p>
+<p><a href="docs/readme/gravity-v2.gif">▶ Animation</a> · <a href="https://playertc5418-art.github.io/afterhours/sites/gravity-off/">Explore ↗</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 <a id="xiaojian"></a>
+<a href="https://playertc5418-art.github.io/afterhours/sites/xiaojian/"><img src="docs/readme/xiaojian-gallery-v4.webp" alt="Xiaojian: a miniature spring scene" width="100%" /></a>
+<h3>XIAOJIAN</h3>
+<p>Small worlds of weather, light, and sound. A React shell coordinates isolated scene frames, bounded caching, pause, and disposal.</p>
+<p><a href="docs/readme/xiaojian-v2.gif">▶ Animation</a> · <a href="https://playertc5418-art.github.io/afterhours/sites/xiaojian/">Explore ↗</a></p>
+</td>
+<td width="50%" valign="top">
+<a id="image-reveal"></a>
+<a href="https://playertc5418-art.github.io/afterhours/#lab"><img src="docs/readme/reveal-gallery-v4.webp" alt="Image reveal through noise and halftone" width="100%" /></a>
+<h3>SIGNAL → IMAGE</h3>
+<p>Noise becomes a halftone image. Luminance controls dots; a moving scan front and pointer lens reveal the source photograph.</p>
+<p><a href="docs/readme/reveal-v2.gif">▶ Animation</a> · <a href="https://playertc5418-art.github.io/afterhours/#lab">Explore ↗</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a id="material-study"></a>
+<a href="https://playertc5418-art.github.io/afterhours/#lab"><img src="docs/readme/materials-gallery-v4.webp" alt="A form viewed through its material and structural layers" width="100%" /></a>
+<h3>ONE FORM / FIVE STATES</h3>
+<p>Solid, wire, sliced, point, and X-ray views. Derived representations follow shared deformation and clipping inputs.</p>
+<p><a href="docs/readme/materials-v2.gif">▶ Animation</a> · <a href="https://playertc5418-art.github.io/afterhours/#lab">Explore ↗</a></p>
+</td>
+<td width="50%" valign="top">
+<h3>Follow the method</h3>
+<p>Each experiment has a longer explanation, a recording, and implementation boundaries.</p>
+<p><a href="docs/TECHNIQUES.md">Browse all nine techniques →</a></p>
+<p><a href="docs/ENGINEERING.md">Read the engineering notes →</a></p>
+<p><a href="docs/CREDITS.md">Meet the upstream work →</a></p>
+</td>
+</tr>
+</table>
 
-## 09 / XIAOJIAN — miniature worlds with a lifecycle
+<a id="engineering"></a>
 
-[![09 / XIAOJIAN — miniature worlds with a lifecycle](docs/readme/xiaojian-v2-preview.webp)](docs/readme/xiaojian-v2.gif)
+## Behind the first frame
 
-[▶ View animation](docs/readme/xiaojian-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/sites/xiaojian/)
+<a id="shared-renderer"></a>
 
-Step into small worlds built from geometry, lighting, weather, and sound, adjust the view, and return to the collection.
+### The opening and home share a renderer
 
-A React shell hosts isolated scene frames over a versioned message protocol that checks origin, sender window, and scene instance before accepting `ready`, mode, capture, or disposal messages. Scene transitions coordinate loading, opening, ready, and closing phases, while a bounded cache keeps two or three scene entries depending on the device branch, pauses inactive scenes, and sends a disposal request before retiring entries. Caching still carries memory cost, and disposal acknowledgements and timeouts are lifecycle guardrails rather than a guarantee of zero memory overhead.
+<p align="center"><a href="docs/readme/handoff-v3-en.svg"><img src="docs/readme/handoff-v3-en.webp" alt="Two scenes share one renderer and canvas; a three-stage handoff" width="620" /></a></p>
 
-## Prepare before the first interaction
+`RenderHost` creates one renderer and canvas for the opening and host site. Home warm draws run before the road redraws, so the browser still presents the road. Entry moves that canvas into the home container and restores the home render profile. Standalone pieces keep their own runtimes.
 
-[![Preparation pipeline — architectural illustration](docs/readme/preparation-v2-preview.webp)](docs/readme/preparation-v2.svg)
+Preparation also splits environment fetching and decompression into a Worker, batches shader compilation and small-viewport draw priming, and gates entry on real task progress. GPU uploads stay on the main thread; requests have cancellation and fallback paths.
 
-1. **Offload separable work to a Worker.** The environment Worker fetches, validates, and decompresses baked environment data, returning `ArrayBuffer`s via transfer while texture creation and GPU upload stay on the main thread.
-2. **Batch compilation and priming.** Representative material variants run `compileAsync` in batches, followed by small-viewport draw priming that restores visibility, render targets, viewports, and scissor state.
-3. **Gate presentation on actual tasks.** Modules, fonts, scene construction, surfaces, shaders, and warm-up report progress across `ready → presented → entered`.
-4. **Bound waiting and cancellation.** Environment and material requests can fall back after 15 seconds, `AbortSignal` propagates cancellation, and pause/background states factor into preparation timing.
+[▶ Handoff animation](docs/readme/handoff-v3-en.gif) · [Static diagram](docs/readme/handoff-v3-en.svg) · [Preparation map](docs/readme/preparation-v2.svg) · [Engineering walkthroughs and reduced code](docs/ENGINEERING.md)
 
-These steps distribute work rather than guaranteeing a fixed frame rate or stutter-free playback on every device. See the [engineering notes](docs/ENGINEERING.md) for walkthroughs, reduced snippets, and trade-offs.
+## Run, learn, contribute
 
-## Stack, with boundaries
-
-| Building block | Where it is used |
-| --- | --- |
-| React · TypeScript · Vite | Page composition, state, and builds |
-| Three.js · custom GLSL | Host architecture, Lab, Gravity Off, and miniature scenes |
-| Native WebGL · GLSL | Standalone Singularity |
-| GSAP · Lenis | Transitions, camera choreography, and scroll coordination |
-| Rapier | Gravity Off rigid bodies and collisions |
-| Web Audio | Distance-responsive mixing and scene sound |
-| Worker · transferable ArrayBuffer | Environment-data preparation |
-
-## Run the published version locally
+This repository contains the **static distribution and documentation**. To serve the published site locally:
 
 ```sh
 git clone https://github.com/playertc5418-art/afterhours.git
 cd afterhours
 python -m http.server 8000
-
 ```
 
-Open `http://localhost:8000/` in a WebGL-capable browser (`python3` or `py` may be required depending on your setup). This serves the static distribution; it does not rebuild a TypeScript source tree.
+Open `http://localhost:8000/` in a WebGL-capable browser; your system may use `python3` or `py`. This serves the build and does not rebuild the full TypeScript development project.
 
-## Share the method. Improve the work.
+Device reports, reproducible bugs, documentation fixes, and experiment ideas are welcome. [Contribute](CONTRIBUTING.md) or [open an issue](https://github.com/playertc5418-art/afterhours/issues). Engineering notes include reduced examples and trade-offs; the technique index keeps the complete visual explanations.
 
-Bug reports, device checks, documentation fixes, and experiment ideas are welcome. Share reproducible steps, separate observations from assumptions, and keep attribution intact when building on existing pieces. See [Contributing](CONTRIBUTING.md) or open an [Issue](https://github.com/playertc5418-art/afterhours/issues).
+## Built with, and built on
 
-## Sources & acknowledgements
+| Area | Tools |
+| --- | --- |
+| Page and spatial interface | React · TypeScript · Vite · Three.js · GSAP · Lenis |
+| Graphics and preparation | GLSL · WebGL · Worker · transferable ArrayBuffer |
+| Standalone worlds | Native WebGL in Singularity · Rapier in Gravity Off · Web Audio |
 
-This site integrates third-party libraries, an adapted component, downloaded materials, and credited audio; walkthroughs document how they are wired together here rather than claiming original invention of every algorithm or effect. Full details live in [Credits](docs/CREDITS.md).
+The opening road and light trails are adapted from **David Haz / React Bits [Hyperspeed](https://github.com/DavidHDev/react-bits/blob/e12c22192ac7b4b452c5e2feb9b586d74765d696/src/content/Backgrounds/Hyperspeed/Hyperspeed.jsx)**, under the pinned MIT + Commons Clause terms. Libraries, materials, fonts, and recordings have their own authors and licenses. See [Credits](docs/CREDITS.md) for sources, local changes, and notices, including Scott Buckley's *Meanwhile* and NASA/Chandra sonification.
 
-This repository holds static build output and documentation—not the full TypeScript development project or a site-wide open-source license. Reduced snippets in the engineering notes clarify mechanics rather than replacing source code, and third-party assets remain governed by their own terms.
+The full development source is not included, and no single license covers the entire site. Please check the relevant terms before reuse.
 
-Touch layouts, reduced motion, and WebGL fallbacks are implemented. Recorded checks cover Windows Chromium and mobile-size emulation, not every physical phone, Safari version, or low-end GPU. 智盾 SOC, HEMW, and CodeEdu–Trace appear as project stories; their backends and models do not run inside GitHub Pages.
+<details>
+<summary>Preview and compatibility notes</summary>
 
-Audio credits: **Meanwhile** by Scott Buckley ([attribution and license](https://playertc5418-art.github.io/afterhours/audio/credits.html)) and NASA/Chandra sonification ([credits](https://playertc5418-art.github.io/afterhours/sites/blackhole/audio/credits.html)). Font, material, and adapted-code notices are included in the distribution.
+The cover, flow field, particles, and renderer handoff use compact animated WebP. Gallery images link to live demos and have separate GIF links. Recordings are mixed with explanatory diagrams; diagrams are schematic, and sampled animations are not frame-rate benchmarks.
+
+Touch layouts, reduced motion, and WebGL fallbacks are implemented. Recorded checks cover Windows Chromium and mobile-size emulation, not every physical device or Safari version. Project stories such as 智盾 SOC, HEMW, and CodeEdu–Trace do not run their backends or models inside GitHub Pages.
+
+</details>
