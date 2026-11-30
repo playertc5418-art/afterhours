@@ -15,7 +15,7 @@
 
 这是一个可穿梭的空间作品集，也是一组图形与交互工程实验：建筑空间导航、交互着色器、GPU 粒子变形、揭幕前的分批准备，以及带完整生命周期的小世界。
 
-封面、流体和粒子预览自动播放，其他条目使用静态预览。点击图片或“查看动图”可打开完整动画，“在线体验”进入对应页面。画面组合了真实录屏与说明图示；抽帧预览不用于测量帧率。
+封面、渲染器交接、流体和粒子预览自动播放，其他条目使用静态预览。点击图片或“查看动图”可打开完整动画，“在线体验”进入对应页面。画面组合了真实录屏与说明图示；抽帧预览不用于测量帧率。
 
 **浏览路线：** [空间导航](#spatial-navigation) · [渲染器接力](#shared-renderer) · [流体文字](#fluid-typography) · [GPU 粒子](#particle-morphing) · [图像显影](#image-reveal) · [材质实验](#material-study) · [奇点](#singularity) · [失重文字](#gravity-off) · [小间](#xiaojian)
 
@@ -35,11 +35,13 @@ Three.js 射线代理随场景透视投影变化，让命中区域贴合画面�
 
 ## 02 / 开场与首页共享渲染器
 
-[![02 / 开场与首页共享渲染器](docs/readme/handoff-v2-preview.webp)](docs/readme/handoff-v2.gif)
+[![02 / 开场与首页共享渲染器](docs/readme/handoff-v3-zh.webp)](docs/readme/handoff-v3-zh.gif)
 
-[▶ 查看动图](docs/readme/handoff-v2.gif) · [在线体验 ↗](https://playertc5418-art.github.io/afterhours/)
+[▶ 查看动图](docs/readme/handoff-v3-zh.gif) · [在线体验 ↗](https://playertc5418-art.github.io/afterhours/)
 
-光轨开场把画布交给夜间工坊，开场与建筑主站共用 `RenderHost` 创建的同一份 `WebGLRenderer`。提前准备主站场景省去了另建主渲染上下文的开销，但交接时必须恢复 render target、viewport、scissor、色彩空间、tone mapping、曝光和阴影状态，防止前一阶段的配置串到下一阶段。
+道路与主场景共用一个渲染器、一块画布。`RenderHost` 只创建一次 `WebGLRenderer`，两个场景复用这份资源。准备期间，先执行主场景的预热绘制，再由道路覆盖，因此浏览器呈现的仍是道路。进入首页时，把已有画布移到首页容器，并恢复主场景的渲染配置。render target、viewport、scissor、色彩空间、tone mapping、曝光和阴影状态都需要重设，避免配置串到下一阶段。
+
+动画上半部分展示共享关系，下半部分分三步展示交接；高亮标明当前可见场景、预热状态与画布挂载位置。这是结合实录截图制作的机制示意，不是运行时监控。[查看清晰的静态示意图](docs/readme/handoff-v3-zh.svg)。
 
 渲染器共享仅限开场与主站，独立作品各自维护运行时。开场道路与光轨改编自 **David Haz / React Bits 的 [Hyperspeed](https://github.com/DavidHDev/react-bits/blob/e12c22192ac7b4b452c5e2feb9b586d74765d696/src/content/Backgrounds/Hyperspeed/Hyperspeed.jsx)**（锁定版本许可为 MIT + Commons Clause；详见[来源、许可与本地改动](docs/CREDITS.zh-CN.md)）。
 

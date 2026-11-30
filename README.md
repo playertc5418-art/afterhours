@@ -15,7 +15,7 @@
 
 A spatial portfolio built around room navigation, interactive shaders, GPU morphing, phased preparation, and standalone mini-worlds with explicit lifecycles.
 
-The cover, fluid, and particle previews play automatically; other entries use static previews. Select an image or “View animation” to open the full GIF, or follow “Open live demo” to interact. Recorded frames and explanatory diagrams are combined; sampled previews are not frame-rate benchmarks.
+The cover, renderer handoff, fluid, and particle previews play automatically; other entries use static previews. Select an image or “View animation” to open the full GIF, or follow “Open live demo” to interact. Recorded frames and explanatory diagrams are combined; sampled previews are not frame-rate benchmarks.
 
 **Jump to:** [Spatial navigation](#spatial-navigation) · [Renderer handoff](#shared-renderer) · [Flow fields](#fluid-typography) · [GPU particles](#particle-morphing) · [Image reveal](#image-reveal) · [Material states](#material-study) · [Singularity](#singularity) · [Gravity Off](#gravity-off) · [Xiaojian](#xiaojian)
 
@@ -35,11 +35,13 @@ Three.js raycast proxies track scene perspective so hit regions match what you s
 
 ## 02 / One renderer, two experiences
 
-[![02 / One renderer, two experiences](docs/readme/handoff-v2-preview.webp)](docs/readme/handoff-v2.gif)
+[![02 / One renderer, two experiences](docs/readme/handoff-v3-en.webp)](docs/readme/handoff-v3-en.gif)
 
-[▶ View animation](docs/readme/handoff-v2.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/)
+[▶ View animation](docs/readme/handoff-v3-en.gif) · [Open live demo ↗](https://playertc5418-art.github.io/afterhours/)
 
-The opening highway hands control over to the nighttime workshop, sharing one `WebGLRenderer` managed by `RenderHost`. Preparing the home scene before the reveal avoids creating a second host context, while restoring render target, viewport, scissor, color space, tone mapping, exposure, and shadow state keeps settings from one scene from leaking into the next.
+Two scenes share one renderer and one canvas. `RenderHost` creates the `WebGLRenderer` once; the opening road and home scene use that same resource. During preparation, home warm draws run before the road redraws, so the browser still presents the road. On entry, the existing canvas moves to the home container and the home render profile is restored. Render target, viewport, scissor, color space, tone mapping, exposure, and shadow settings are reset to keep scene configuration from leaking across the handoff.
+
+The animation separates resource sharing from the three presentation stages; highlights show the visible scene, preparation, and canvas mount. It is a mechanism schematic using recorded stills, not a runtime trace. [Open the sharp, static diagram](docs/readme/handoff-v3-en.svg).
 
 This shared renderer applies to the opening and the host site; standalone pieces run their own runtimes. The opening road and light trails are adapted from **[Hyperspeed](https://github.com/DavidHDev/react-bits/blob/e12c22192ac7b4b452c5e2feb9b586d74765d696/src/content/Backgrounds/Hyperspeed/Hyperspeed.jsx) by David Haz / React Bits** (pinned license: MIT + Commons Clause; see [source, terms, and local changes](docs/CREDITS.md)).
 
